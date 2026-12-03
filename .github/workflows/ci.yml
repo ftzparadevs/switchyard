@@ -8,9 +8,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with: { go-version-file: go.mod }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version: "1.26.x", check-latest: true }  # newest patch; govulncheck flags old stdlib
       - run: go vet ./...
       - run: go test -race -count=1 -coverprofile=cover.out ./...
       - run: go tool cover -func=cover.out | tail -1
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t switchyard:ci .
       - name: Trivy (fail on HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@0.33.1
