@@ -1,0 +1,14 @@
+# Demo config: runs with zero API keys. "flaky" fails every call so you can watch
+# fallback, retries and the circuit breaker on the dashboard.
+listen: ":8080"
+providers:
+  - {name: flaky, type: mock, fail_status: 503}
+  - {name: steady, type: mock, latency: 80ms}
+routes:
+  smart: [{target: flaky/model-a}, {target: steady/model-b}]
+  bench: [{target: steady/echo}]
+keys:
+  - {name: demo, key: sk-sy-demo-0000000000000000, rpm: 1200, budget_usd: 5}
+pricing:
+  model-b: {input: 3, output: 15}
+breaker: {threshold: 5, cooldown: 15s}

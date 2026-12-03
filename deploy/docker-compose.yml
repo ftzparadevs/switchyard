@@ -1,0 +1,20 @@
+# Gateway + Prometheus + Grafana, provisioned. `make demo` and open http://localhost:3000
+services:
+  switchyard:
+    build: ..
+    command: ["-config", "/etc/switchyard/config.yaml"]
+    volumes: ["./demo.yaml:/etc/switchyard/config.yaml:ro"]
+    ports: ["8080:8080"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]

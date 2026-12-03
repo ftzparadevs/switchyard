@@ -1,0 +1,54 @@
+# switchyard configuration. ${VARS} are expanded from the environment at startup,
+# so secrets never live in this file.
+listen: ":8080"
+
+providers:
+  - name: anthropic
+    type: anthropic
+    base_url: https://api.anthropic.com/v1
+    api_key: ${ANTHROPIC_API_KEY}
+    default_max_tokens: 1024
+  - name: openai
+    type: openai            # any OpenAI-compatible server: vLLM, Ollama, Groq, Together...
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY}
+  - name: local
+    type: openai
+    base_url: http://localhost:11434/v1   # Ollama
+  - name: mock
+    type: mock              # zero-cost provider for demos and benchmarks
+    latency: 0s
+
+# Aliases clients call. Targets are tried in order; see docs/adr/0002.
+routes:
+  smart:
+    - target: anthropic/claude-sonnet-5-5
+    - target: openai/gpt-5
+  fast:
+    - target: anthropic/claude-haiku-5-5
+    - target: local/llama3.2
+  bench:
+    - target: mock/echo
+
+# Virtual keys. Clients never see provider keys.
+keys:
+  - name: search-team
+    key: ${SWITCHYARD_KEY_SEARCH}
+    rpm: 600
+    budget_usd: 50
+    models: [smart, fast]
+  - name: bench
+    key: ${SWITCHYARD_KEY_BENCH}
+    rpm: 0                 # unlimited
+
+# USD per million tokens, keyed by upstream model. Placeholder values:
+# copy the current numbers from each provider's pricing page.
+pricing:
+  claude-sonnet-5-5: { input: 0, output: 0 }
+  claude-haiku-5-5:  { input: 0, output: 0 }
+  gpt-5:             { input: 0, output: 0 }
+
+retry:   { max_attempts: 2, base_backoff: 200ms, max_backoff: 2s }
+breaker: { threshold: 5, cooldown: 30s }
+cache:   { max_entries: 10000, ttl: 10m }
+timeouts: { upstream: 120s }
