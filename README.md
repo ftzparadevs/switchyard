@@ -60,7 +60,7 @@ for chunk in resp:
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Unified API** | OpenAI Chat Completions in, Anthropic Messages or any OpenAI-compatible server out (OpenAI, vLLM, Ollama, Groq, Together). Streaming included, with Anthropic SSE events translated to OpenAI chunks. |
 | **Fallback chains** | An alias is an ordered list of `provider/model` targets. Retryable failures (429, 5xx, network) move down the list; bad requests return immediately. |
